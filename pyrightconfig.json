@@ -1,0 +1,13 @@
+{
+    "venvPath": "c:/Infosys Springboard Virtual Internship 6.0/summerize",
+    "venv": "venv",
+    "include": [
+        "."
+    ],
+    "exclude": [
+        "**/node_modules",
+        "**/__pycache__",
+        "venv"
+    ],
+    "reportMissingImports": "none"
+}

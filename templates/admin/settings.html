@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>System Settings</h1>
+    <p>Configure global application behavior and summary parameters.</p>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="POST" class="card-body">
+        <div class="form-group">
+            <label for="summary_max_length">Default Max Summary Length (Words)</label>
+            <input type="number" name="summary_max_length" id="summary_max_length" class="form-control"
+                value="{{ settings|selectattr('key', 'equalto', 'summary_max_length')|map(attribute='value')|first or '500' }}">
+        </div>
+
+        <div class="form-group">
+            <label>Enable Registration</label>
+            <div class="form-check">
+                <input type="checkbox" name="allow_registration" id="allow_registration" {% if
+                    settings|selectattr('key', 'equalto' , 'allow_registration' )|map(attribute='value' )|first=='on'
+                    %}checked{% endif %}>
+                <label for="allow_registration" style="display:inline;">Allow new users to sign up</label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="maintenance_mode">Maintenance Mode Message</label>
+            <input type="text" name="maintenance_msg" id="maintenance_msg" class="form-control"
+                value="{{ settings|selectattr('key', 'equalto', 'maintenance_msg')|map(attribute='value')|first or '' }}"
+                placeholder="Leave empty to disable">
+        </div>
+
+        <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+        <button type="submit" class="btn btn-primary btn-block">Save Configuration</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>System Monitoring</h1>
+    <p>Real-time server health and resource usage.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">CPU Usage</span>
+        <span class="stat-value">{{ health.cpu_usage }}%</span>
+        <div class="progress-bar">
+            <div class="progress"
+                style="width: {{ health.cpu_usage }}%; background: {% if health.cpu_usage > 80 %}#EF4444{% else %}#10B981{% endif %};">
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Memory Usage</span>
+        <span class="stat-value">{{ health.memory_usage }}%</span>
+        <div class="progress-bar">
+            <div class="progress"
+                style="width: {{ health.memory_usage }}%; background: {% if health.memory_usage > 80 %}#EF4444{% else %}#10B981{% endif %};">
+            </div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Disk Usage</span>
+        <span class="stat-value">{{ health.disk_usage }}%</span>
+        <div class="progress-bar">
+            <div class="progress"
+                style="width: {{ health.disk_usage }}%; background: {% if health.disk_usage > 90 %}#EF4444{% else %}#10B981{% endif %};">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Server Information</h3>
+    </div>
+    <div class="card-body">
+        <p><strong>System Boot Time:</strong> {{ health.boot_time }}</p>
+        <p><strong>Status:</strong> <span class="badge primary">Healthy</span></p>
+    </div>
+</div>
+
+<style>
+    .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #E5E7EB;
+        border-radius: 4px;
+        margin-top: 1rem;
+        overflow: hidden;
+    }
+
+    .progress {
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+</style>
+{% endblock %}

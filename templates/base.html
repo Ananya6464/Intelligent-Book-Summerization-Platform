@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SummApp - AI Text Summarization</title>
+    <!-- Use Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="floating-bg-icons" aria-hidden="true">
+        <span class="floating-icon" style="top: 10%; left: 10%; animation-delay: 0s;">📚</span>
+        <span class="floating-icon" style="top: 20%; right: 15%; animation-delay: 1s;">💡</span>
+        <span class="floating-icon" style="bottom: 15%; left: 20%; animation-delay: 2s;">🎓</span>
+        <span class="floating-icon" style="bottom: 25%; right: 10%; animation-delay: 3s;">✏️</span>
+        <span class="floating-icon" style="top: 50%; left: 5%; animation-delay: 4s;">🌍</span>
+        <span class="floating-icon" style="top: 40%; right: 5%; animation-delay: 5s;">🧠</span>
+    </div>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="nav-brand" href="{{ url_for('index') }}">SummApp</a>
+            <div class="nav-links">
+                {% if current_user.is_authenticated %}
+                <span class="nav-user">Welcome, {{ current_user.name }}</span>
+                {% if current_user.is_admin %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline"
+                    style="border-color: var(--primary); color: var(--primary);">Admin</a>
+                {% endif %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Dashboard</a>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Summarize</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary">Register</a>
+                {% endif %}
+                <!-- =====================================================
+                     Theme Toggle Switch
+                     Accessible animated pill with SVG sun / moon icons.
+                     JS logic is at the bottom of this file.
+                     ===================================================== -->
+                <label class="theme-switch" for="theme-toggle-input" aria-label="Toggle dark mode"
+                    title="Toggle light / dark mode">
+                    <!-- Hidden checkbox — drives CSS :checked selectors -->
+                    <input type="checkbox" id="theme-toggle-input" class="theme-switch__input" role="switch"
+                        aria-label="Dark mode" aria-checked="false">
+
+                    <!-- Pill track containing icons + sliding knob -->
+                    <span class="theme-switch__track" aria-hidden="true">
+
+                        <!-- Sun icon (visible in light mode) -->
+                        <span class="theme-switch__icon theme-switch__icon--sun">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4" />
+                                <line x1="12" y1="2" x2="12" y2="5" />
+                                <line x1="12" y1="19" x2="12" y2="22" />
+                                <line x1="4.22" y1="4.22" x2="6.34" y2="6.34" />
+                                <line x1="17.66" y1="17.66" x2="19.78" y2="19.78" />
+                                <line x1="2" y1="12" x2="5" y2="12" />
+                                <line x1="19" y1="12" x2="22" y2="12" />
+                                <line x1="4.22" y1="19.78" x2="6.34" y2="17.66" />
+                                <line x1="17.66" y1="6.34" x2="19.78" y2="4.22" />
+                            </svg>
+                        </span>
+
+                        <!-- Moon icon (visible in dark mode) -->
+                        <span class="theme-switch__icon theme-switch__icon--moon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                                fill="currentColor" stroke="none">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            </svg>
+                        </span>
+
+                        <!-- Sliding knob -->
+                        <span class="theme-switch__knob"></span>
+                    </span>
+                </label>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 SummApp. All rights reserved.</p>
+    </footer>
+    <style>
+        /* Chatbot Styles */
+        #chatbot-toggle-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            font-size: 1.5rem;
+            border: none;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        #chatbot-toggle-btn:hover {
+            transform: scale(1.05);
+            background-color: var(--primary-hover);
+        }
+
+        #chatbot-container {
+            position: fixed;
+            bottom: 5.5rem;
+            right: 2rem;
+            width: 350px;
+            height: 500px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+
+        #chatbot-container.chatbot-hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        .chatbot-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        #chatbot-close-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background-color: var(--surface-alt);
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .bot-msg {
+            background-color: var(--surface);
+            color: var(--text-main);
+            align-self: flex-start;
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 0;
+        }
+
+        .user-msg {
+            background-color: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .chatbot-input {
+            display: flex;
+            padding: 0.75rem;
+            background-color: var(--surface);
+            border-top: 1px solid var(--border);
+        }
+
+        #chatbot-input-field {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.5rem 0.75rem;
+            outline: none;
+            font-family: inherit;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        #chatbot-input-field:focus {
+            border-color: var(--primary);
+        }
+
+        #chatbot-send-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1rem;
+            margin-left: 0.5rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 500;
+            font-family: inherit;
+        }
+    </style>
+
+    <!-- Chatbot UI -->
+    <div id="chatbot-container" class="chatbot-hidden">
+        <div class="chatbot-header">
+            <h3>SummBot 🤖</h3>
+            <button id="chatbot-close-btn">&times;</button>
+        </div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="chat-msg bot-msg">Hello! I'm SummBot. How can I help you today?</div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbot-input-field" placeholder="Type your message...">
+            <button id="chatbot-send-btn">Send</button>
+        </div>
+    </div>
+    <button id="chatbot-toggle-btn">💬</button>
+
+    <script>
+        /* ==================================================================
+           THEME SYSTEM  —  SummApp
+           Priority order (highest → lowest):
+             1. localStorage value       (explicit user choice)
+             2. prefers-color-scheme     (OS / browser preference)
+             3. :root CSS defaults       (light)
+
+           The IIFE runs synchronously before first paint to prevent FOUC.
+           ================================================================== */
+
+        /* ----------------------------------------------------------------
+           A. IIFE — apply theme before the page renders (prevents flash)
+           ---------------------------------------------------------------- */
+        (function () {
+            var stored = localStorage.getItem('summapp-theme');
+            var prefersDark = window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches;
+            /* Use stored value if present, else follow OS */
+            var theme = stored || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+
+        /* ----------------------------------------------------------------
+           B. DOMContentLoaded — wire up toggle switch + OS-change listener
+           ---------------------------------------------------------------- */
+        document.addEventListener('DOMContentLoaded', function () {
+
+            var htmlEl = document.documentElement;
+            var toggleInput = document.getElementById('theme-toggle-input');
+
+            /**
+             * applyTheme(theme, persist)
+             * @param {string}  theme   - 'light' | 'dark'
+             * @param {boolean} persist - true  → save to localStorage (manual choice)
+             *                           false → do NOT save (OS-driven change)
+             */
+            function applyTheme(theme, persist) {
+                /* 1. Update the data-theme attribute on <html> */
+                htmlEl.setAttribute('data-theme', theme);
+
+                /* 2. Persist to localStorage only for explicit user choices */
+                if (persist) {
+                    localStorage.setItem('summapp-theme', theme);
+                }
+
+                /* 3. Sync the checkbox + its ARIA state */
+                var isDark = (theme === 'dark');
+                toggleInput.checked = isDark;
+                toggleInput.setAttribute('aria-checked', String(isDark));
+            }
+
+            /* ---- Determine starting theme ---- */
+            var stored = localStorage.getItem('summapp-theme');
+            var osQuery = window.matchMedia &&
+                window.matchMedia('(prefers-color-scheme: dark)');
+            var prefersDark = osQuery && osQuery.matches;
+
+            /*
+             * IIFE already set data-theme, so we call applyTheme here
+             * only to sync the checkbox visual state.
+             * persist = !!stored: only "lock in" if user set it manually before.
+             */
+            applyTheme(stored || (prefersDark ? 'dark' : 'light'), !!stored);
+
+            /* ---- Manual toggle ---- */
+            toggleInput.addEventListener('change', function () {
+                applyTheme(toggleInput.checked ? 'dark' : 'light', true);
+            });
+
+            /* ---- Auto-follow OS preference (only when no manual choice set) ---- */
+            if (osQuery && typeof osQuery.addEventListener === 'function') {
+                osQuery.addEventListener('change', function (e) {
+                    if (!localStorage.getItem('summapp-theme')) {
+                        /* No stored preference → mirror the OS change */
+                        applyTheme(e.matches ? 'dark' : 'light', false);
+                    }
+                });
+            }
+
+            // --- Chatbot logic ---
+            const toggleBtn = document.getElementById('chatbot-toggle-btn');
+            const container = document.getElementById('chatbot-container');
+            const closeBtn = document.getElementById('chatbot-close-btn');
+            const inputField = document.getElementById('chatbot-input-field');
+            const sendBtn = document.getElementById('chatbot-send-btn');
+            const messagesDiv = document.getElementById('chatbot-messages');
+
+            toggleBtn.addEventListener('click', () => {
+                container.classList.toggle('chatbot-hidden');
+                if (!container.classList.contains('chatbot-hidden')) {
+                    inputField.focus();
+                }
+            });
+
+            closeBtn.addEventListener('click', () => {
+                container.classList.add('chatbot-hidden');
+            });
+
+            function appendMessage(text, isUser) {
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('chat-msg');
+                msgDiv.classList.add(isUser ? 'user-msg' : 'bot-msg');
+                msgDiv.textContent = text;
+                messagesDiv.appendChild(msgDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+
+            async function sendMessage() {
+                const text = inputField.value.trim();
+                if (!text) return;
+
+                appendMessage(text, true);
+                inputField.value = '';
+
+                try {
+                    const response = await fetch('/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: text })
+                    });
+                    const data = await response.json();
+                    appendMessage(data.response, false);
+                } catch (error) {
+                    appendMessage("Sorry, I'm having trouble connecting to the server.", false);
+                }
+            }
+
+            sendBtn.addEventListener('click', sendMessage);
+            inputField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+        });
+    </script>
+</body>
+
+</html>

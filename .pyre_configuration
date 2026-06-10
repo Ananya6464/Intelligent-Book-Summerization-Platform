@@ -1,0 +1,9 @@
+{
+  "source_directories": [
+    "c:/Infosys Springboard Virtual Internship 6.0/summerize"
+  ],
+  "search_path": [
+    "c:/Infosys Springboard Virtual Internship 6.0/summerize",
+    "c:/Infosys Springboard Virtual Internship 6.0/summerize/venv/Lib/site-packages"
+  ]
+}

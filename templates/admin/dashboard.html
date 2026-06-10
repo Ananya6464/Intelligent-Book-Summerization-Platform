@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Admin Control Center</h1>
+    <p>Manage users, content moderation, and system health.</p>
+</div>
+
+<!-- Admin Quick Links -->
+<div class="admin-nav-cards">
+    <a href="{{ url_for('moderate_books') }}" class="card nav-card">
+        <div class="card-body">
+            <div class="stat-label">Content Moderation</div>
+            <strong>Approve/Reject Books</strong>
+        </div>
+    </a>
+    <a href="{{ url_for('view_logs') }}" class="card nav-card">
+        <div class="card-body">
+            <div class="stat-label">Audit Logs</div>
+            <strong>Track Admin Actions</strong>
+        </div>
+    </a>
+    <a href="{{ url_for('system_monitoring') }}" class="card nav-card">
+        <div class="card-body">
+            <div class="stat-label">System Health</div>
+            <strong>CPU/RAM/Disk Stats</strong>
+        </div>
+    </a>
+    <a href="{{ url_for('send_notification') }}" class="card nav-card">
+        <div class="card-body">
+            <div class="stat-label">Notifications</div>
+            <strong>Global Announcements</strong>
+        </div>
+    </a>
+    <a href="{{ url_for('admin_settings') }}" class="card nav-card">
+        <div class="card-body">
+            <div class="stat-label">System Config</div>
+            <strong>Adjust Parameters</strong>
+        </div>
+    </a>
+</div>
+
+<!-- Analytics Dashboard -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Total Users</span>
+        <span class="stat-value">{{ total_users }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Total Books</span>
+        <span class="stat-value">{{ total_books }}</span>
+        <p class="stat-trend">+{{ new_books_count }} this week</p>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Summaries</span>
+        <span class="stat-value">{{ total_summaries }}</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Active Users</span>
+        <span class="stat-value">{{ active_users_count }}</span>
+        <p class="stat-trend">Last 7 days</p>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3>User Management</h3>
+        <a href="{{ url_for('export_data') }}" class="btn btn-sm btn-outline">Export All Data</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Logins</th>
+                    <th>Docs</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in stats %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 600;">{{ stat.user.name }}</div>
+                        <div class="meta">{{ stat.user.email }}</div>
+                    </td>
+                    <td>
+                        <span class="badge {% if stat.user.is_admin %}primary{% endif %}">
+                            {{ stat.user.role.name|title if stat.user.role else 'User' }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if stat.user.is_suspended %}
+                        <span class="badge danger">Suspended</span>
+                        {% else %}
+                        <span class="badge success">Active</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ stat.login_count }}</td>
+                    <td>{{ stat.doc_count }}</td>
+                    <td class="table-actions">
+                        <form method="POST" action="{{ url_for('toggle_role', user_id=stat.user.user_id) }}"
+                            style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-outline" title="Toggle Admin/User">Role</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('toggle_suspend', user_id=stat.user.user_id) }}"
+                            style="display:inline;">
+                            <button type="submit"
+                                class="btn btn-sm {% if stat.user.is_suspended %}btn-success{% else %}btn-danger{% endif %}">
+                                {{ 'Unsuspend' if stat.user.is_suspended else 'Suspend' }}
+                            </button>
+                        </form>
+                        <a href="{{ url_for('user_history', user_id=stat.user.user_id) }}"
+                            class="btn btn-sm btn-outline">History</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

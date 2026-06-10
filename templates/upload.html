@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-header">
+        <h2>Summarize a Document</h2>
+        <p>Upload a .txt, .pdf, or .docx file and we'll extract the key points.</p>
+    </div>
+
+    <div class="upload-card">
+        <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+
+            <div class="file-upload-wrapper">
+                <div class="file-upload-box" id="drop-zone">
+                    <div class="upload-icon">📤</div>
+                    <p class="upload-text">Drag & drop your file here, or click to browse</p>
+                    <p class="upload-hint">Supported formats: .txt, .pdf, .docx</p>
+                    <input type="file" id="file" name="file" required class="file-input" accept=".txt,.pdf,.docx">
+                </div>
+                <div id="file-name-display" class="file-name-display hidden"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group flex-1">
+                    <label for="title">Document Title</label>
+                    <input type="text" id="title" name="title" required placeholder="e.g., Annual Report 2026"
+                        class="form-control">
+                </div>
+
+                <div class="form-group flex-1">
+                    <label for="author">Author (Optional)</label>
+                    <input type="text" id="author" name="author" placeholder="e.g., Jane Smith" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Summary Types (Select as many as you want)</label>
+                <div class="summary-type-selector">
+
+                    <label class="type-card">
+                        <input type="checkbox" name="summary_types" value="short" checked>
+                        <div class="type-content">
+                            <h4>Short</h4>
+                            <p>~15% of original length. Best for a quick overview.</p>
+                        </div>
+                    </label>
+
+                    <label class="type-card">
+                        <input type="checkbox" name="summary_types" value="detailed">
+                        <div class="type-content">
+                            <h4>Detailed</h4>
+                            <p>~40% of original length. Best for in-depth understanding.</p>
+                        </div>
+                    </label>
+
+                    <label class="type-card">
+                        <input type="checkbox" name="summary_types" value="bullet_points">
+                        <div class="type-content">
+                            <h4>Bullet Points</h4>
+                            <p>Key highlights extracted as an easy-to-read list.</p>
+                        </div>
+                    </label>
+
+                    <label class="type-card mindmap-option">
+                        <input type="checkbox" name="summary_types" value="mindmap">
+                        <div class="type-content">
+                            <h4>Mindmap</h4>
+                            <p>Visual representation of key concepts and relations.</p>
+                        </div>
+                    </label>
+
+                    <label class="type-card flashcards-option">
+                        <input type="checkbox" name="summary_types" value="flashcards">
+                        <div class="type-content">
+                            <h4>Flashcards</h4>
+                            <p>Generate study flashcards automatically (Q&A format).</p>
+                        </div>
+                    </label>
+
+                    <label class="type-card quiz-option">
+                        <input type="checkbox" name="summary_types" value="quiz">
+                        <div class="type-content">
+                            <h4>Quiz Generator</h4>
+                            <p>Test your knowledge with an interactive multiple-choice quiz.</p>
+                        </div>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="submit-action">
+                <button type="submit" class="btn btn-primary btn-lg btn-block" id="upload-btn">Generate Summary</button>
+            </div>
+
+            <div id="loading-spinner" class="loading-spinner hidden">
+                <div class="spinner"></div>
+                <p>Analyzing and summarizing your document... This may take a moment.</p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Simple script to handle file selection UI and loading state
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.getElementById('file');
+        const fileNameDisplay = document.getElementById('file-name-display');
+        const dropZone = document.getElementById('drop-zone');
+        const form = document.querySelector('form');
+        const uploadBtn = document.getElementById('upload-btn');
+        const loadingSpinner = document.getElementById('loading-spinner');
+
+        fileInput.addEventListener('change', function (e) {
+            if (this.files && this.files.length > 0) {
+                const fileName = this.files[0].name;
+                fileNameDisplay.textContent = 'Selected file: ' + fileName;
+                fileNameDisplay.classList.remove('hidden');
+                dropZone.classList.add('has-file');
+            } else {
+                fileNameDisplay.classList.add('hidden');
+                dropZone.classList.remove('has-file');
+            }
+        });
+
+        // Removed the check to limit checkboxes to 3
+
+        form.addEventListener('submit', function (e) {
+            const checkedCount = document.querySelectorAll('input[name="summary_types"]:checked').length;
+            if (checkedCount === 0) {
+                e.preventDefault();
+                alert('Please select at least one summary type.');
+                return;
+            }
+            uploadBtn.style.display = 'none';
+            loadingSpinner.classList.remove('hidden');
+        });
+    });
+</script>
+{% endblock %}

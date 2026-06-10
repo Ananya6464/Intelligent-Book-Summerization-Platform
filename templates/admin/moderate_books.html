@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Content Moderation</h1>
+    <p>Review pending books before they are visible to the public (or finalized).</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Pending Books</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if books %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Uploader</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author or 'Unknown' }}</td>
+                    <td>{{ book.uploader.email }}</td>
+                    <td>{{ book.upload_date.strftime('%Y-%m-%d') }}</td>
+                    <td class="table-actions">
+                        <form method="POST" action="{{ url_for('approve_book', book_id=book.book_id) }}"
+                            style="display:inline;">
+                            <input type="hidden" name="status" value="APPROVED">
+                            <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('approve_book', book_id=book.book_id) }}"
+                            style="display:inline;">
+                            <input type="hidden" name="status" value="REJECTED">
+                            <button type="submit" class="btn btn-sm btn-outline">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state sm">
+            <p>No pending books to review.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 1rem 1.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+        background-color: #F9FAFB;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+</style>
+{% endblock %}

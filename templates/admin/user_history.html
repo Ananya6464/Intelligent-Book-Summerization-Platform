@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="summary-header">
+    <div class="title-section">
+        <a href="{{ url_for('admin_dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h2>Login History: {{ user.name }}</h2>
+        <p class="meta">{{ user.email }} &bull; Role: {{ user.role.name|title if user.role else 'User' }}</p>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header">
+        <h3>Recent Login Activity</h3>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        {% if histories %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Date & Time</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for history in histories %}
+                <tr>
+                    <td>#{{ history.history_id }}</td>
+                    <td>
+                        <strong>{{ history.login_time.strftime('%b %d, %Y') }}</strong> at
+                        {{ history.login_time.strftime('%H:%M:%S') }}
+                    </td>
+                    <td><code>{{ history.ip_address }}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state sm">
+            <p>No login history recorded for this user yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* Sharing styles with dashboard */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 1rem 1.5rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+        background-color: #F9FAFB;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+        background-color: #F9FAFB;
+    }
+
+    code {
+        background: #F3F4F6;
+        padding: 0.2rem 0.4rem;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
